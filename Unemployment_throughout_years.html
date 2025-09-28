@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Global Unemployment Rates (1991–2022)</title>
+  <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+</head>
+<body>
+  <h2>Global Unemployment Rates (1991–2022)</h2>
+  <div id="vis"></div>
+
+  <script>
+    const spec = {
+      "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+      "width": 900,
+      "height": 500,
+      "projection": {"type": "equalEarth"},
+      "params": [
+        {
+          "name": "year",
+          "value": 2022,
+          "bind": {"input": "range", "min": 1991, "max": 2022, "step": 1}
+        }
+      ],
+      "layer": [
+        // Oceans
+        {
+          "data": {
+            "url": "https://raw.githubusercontent.com/FIT3179/Vega-Lite/main/7_others/oceans.topojson",
+            "format": {"type": "topojson", "feature": "oceans"}
+          },
+          "mark": {"type": "geoshape", "fill": "#cfeff6"}
+        },
+        // Graticules
+        {
+          "data": {
+            "url": "https://raw.githubusercontent.com/FIT3179/Vega-Lite/main/2_symbol_map/js/WorldMapWithGraticules.topojson",
+            "format": {"type": "topojson", "feature": "ne_110m_graticules_30"}
+          },
+          "mark": {"type": "geoshape", "fill": null, "stroke": "#cccccc"}
+        },
+        // Base countries (grey background)
+        {
+          "data": {
+            "url": "https://raw.githubusercontent.com/FIT3179/Vega-Lite/main/3_choropleth_map/js/ne_110m_admin_0_countries.topojson",
+            "format": {"type": "topojson", "feature": "ne_110m_admin_0_countries"}
+          },
+          "mark": {"type": "geoshape", "fill": "#efefef", "stroke": "white"}
+        },
+        // Choropleth with unemployment data
+        {
+          "data": {
+            "url": "https://raw.githubusercontent.com/FIT3179/Vega-Lite/main/3_choropleth_map/js/ne_110m_admin_0_countries.topojson",
+            "format": {"type": "topojson", "feature": "ne_110m_admin_0_countries"}
+          },
+          "transform": [
+            {
+              "lookup": "properties.NAME",
+              "from": {
+                "data": {
+                  "url": "https://raw.githubusercontent.com/teva0012-star/Employment_data/refs/heads/main/Employment_Unemployment_GDP_data.csv"
+                },
+                "key": "Country Name",
+                "fields": ["Unemployment Rate", "Year", "GDP (in USD)"]
+              }
+            },
+            {"filter": "datum.Year == year"}
+          ],
+          "mark": {"type": "geoshape", "stroke": "white"},
+          "encoding": {
+            "color": {
+              "field": "Unemployment Rate",
+              "type": "quantitative",
+              "scale": {
+                "type": "threshold",
+                "domain": [3, 10, 20, 30],
+                "range": ["#fee391", "#fec44f", "#fe9929", "#ec7014", "#cc4c02", "8c2d04"]
+              },
+              "title": "Unemployment (%)"
+            },
+            "tooltip": [
+              {"field": "properties.NAME", "title": "Country"},
+              {"field": "Year", "title": "Year"},
+              {"field": "Unemployment Rate", "title": "Unemployment (%)", "format": ".2f"},
+              {"field": "GDP (in USD)", "title": "GDP (USD)", "format": ".2s"}
+            ]
+          }
+        }
+      ]
+    };
+
+    vegaEmbed("#vis", spec).catch(console.warn);
+  </script>
+</body>
+</html>
